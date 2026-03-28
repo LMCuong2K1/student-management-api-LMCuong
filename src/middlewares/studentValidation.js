@@ -1,6 +1,5 @@
 const Joi = require('joi');
 
-// Sinh viên phải đủ 18 tuổi.
 const maxDate = new Date();
 
 maxDate.setFullYear(maxDate.getFullYear() - 18);

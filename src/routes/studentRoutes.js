@@ -1,8 +1,10 @@
 const express = require('express');
 const router = express.Router();
 
-const { getAllStudents, getStudentById, createStudent, updateStudent, deleteStudent } = require('../controllers/studentController');
+const { getAllStudents, getStudentById, createStudent, updateStudent, deleteStudent, searchStudents } = require('../controllers/studentController');
 const { validateStudentIdParam, createStudentValidated, updateStudentValidated } = require('../middlewares/studentValidation');
+
+router.get('/students/search', searchStudents);
 
 router.route('/students')
     .get(getAllStudents)

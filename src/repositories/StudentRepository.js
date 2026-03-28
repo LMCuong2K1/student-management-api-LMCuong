@@ -1,39 +1,40 @@
-// src/repositories/StudentRepository.js
-const { createClient } = require('redis');
+let students = [];
 
-// 1. Khởi tạo "ống hút" cắm vào Redis (Mặc định nó tự tìm localhost:6379 của Docker)
-const client = createClient();
-
-// Bắt lỗi nếu sập
-client.on('error', err => console.log('Lỗi kết nối Redis:', err));
-
-// Phải gọi connect thì mới dùng được
-client.connect().then(() => console.log(" Đã kết nối Redis thành công!"));
-
-// Tên cái "tủ" chứa toàn bộ sinh viên của mình
-const HASH_KEY = 'students';
-
-const StudentRepository = {
-    findAll: async () => {
-        const data = await client.hGetAll(HASH_KEY);
-        return Object.values(data).map(val => JSON.parse(val));
+StudentRepository = {
+    findAll: () => {
+        return students;
     },
-    findById: async (studentId) => {
-        const student = await client.hGet(HASH_KEY, studentId);
-        return student ? JSON.parse(student) : null;
+    findById: (studentId) => {
+        return students.find(student => student.studentId === studentId);
     },
-    create: async (newStudent) => {
-        await client.hSet(HASH_KEY, newStudent.studentId, JSON.stringify(newStudent));
-        return newStudent;
+    search: (keyword) => {
+        const lowercasedKeyword = keyword.toLowerCase();
+        return students.filter(student =>
+            student.studentId.toLowerCase().includes(lowercasedKeyword) ||
+            student.fullName.toLowerCase().includes(lowercasedKeyword)
+        );
     },
-    update: async (studentId, updatedData) => {
-        await client.hSet(HASH_KEY, studentId, JSON.stringify(updatedData));
-        return updatedData;
+    create: (student) => {
+        students.push(student);
+        return student;
     },
-    delete: async (studentId) => {
-        const result = await client.hDel(HASH_KEY, studentId);
-        return result === 1;
+    update: (studentId, updatedStudent) => {
+        const index = students.findIndex(student => student.studentId === studentId);
+        if (index !== -1) {
+            students[index] = { ...students[index], ...updatedStudent };
+            return students[index];
+        }
+        return null;
+    },
+    delete: (studentId) => {
+        const index = students.findIndex(student => student.studentId === studentId);
+        if (index !== -1) {
+            const deletedStudent = students.splice(index, 1)[0];
+            return deletedStudent;
+        }
+        return false;
+
     }
-};
+}
 
 module.exports = StudentRepository;

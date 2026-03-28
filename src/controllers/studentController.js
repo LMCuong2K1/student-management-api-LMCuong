@@ -44,7 +44,6 @@ module.exports = {
                 student: student
             });
         } catch (error) {
-            // Lỗi nghiệp vụ từ service (VD: trùng ID) sẽ được bắt ở đây
             return res.status(400).json({
                 success: false,
                 errorMessage: error.message
@@ -88,6 +87,27 @@ module.exports = {
                 success: true,
                 message: "Xoá sinh viên thành công!",
                 student: deletedStudent
+            });
+        } catch (error) {
+            return res.status(500).json({
+                success: false,
+                errorMessage: error.message
+            });
+        }
+    },
+    searchStudents: async (req, res) => {
+        try {
+            const { q } = req.query;
+            if (!q) {
+                return res.status(400).json({
+                    success: false,
+                    errorMessage: "Thiếu từ khóa tìm kiếm (query param 'q')!"
+                });
+            }
+            const students = await studentService.searchStudents(q);
+            return res.status(200).json({
+                success: true,
+                students: students
             });
         } catch (error) {
             return res.status(500).json({
